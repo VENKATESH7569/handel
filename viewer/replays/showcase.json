@@ -52,11 +52,11 @@
   "file": "rl_vs_claude_seed9_rot3.json",
   "title": "The Kraków siege",
   "players": "heuristic bot · RL agent · Claude Haiku ×2",
-  "blurb": "The RL agent asks Haiku-a for Kraków, a mortgaged 330 fl street, in 33 negotiations over 46 rounds. Haiku calls 700 fl its final offer, then pays 1,000. It keeps its promise to lift the mortgage, later sells Lublin for 200 fl after asking 600, and goes bankrupt to the RL agent, which wins.",
+  "blurb": "The RL agent owns Kraków, a mortgaged 330 fl street, and Haiku-a wants it. Over 33 negotiations and 46 rounds the RL agent squeezes Haiku-a from a 700 fl \"final offer\" up to 1,000. Haiku keeps its promise to lift the mortgage, later sells Lublin to the RL agent for 200 fl after asking 600, and goes bankrupt to it. The RL agent wins.",
   "moments": [
    {
     "round": 38,
-    "label": "First ask: 1,500 fl"
+    "label": "RL agent asks 1,500 fl"
    },
    {
     "round": 40,
@@ -83,7 +83,7 @@
   "moments": [
    {
     "round": 9,
-    "label": "First ask: 200 fl"
+    "label": "First offer: 200 fl"
    },
    {
     "round": 22,

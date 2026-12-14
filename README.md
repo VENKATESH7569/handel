@@ -47,8 +47,9 @@ Haiku-a's Utrecht Centraal, which would give it all four stations.
 > negotiations later, taking an offer it had turned down again and again. It goes bankrupt three
 > rounds later.
 
-**[The Kraków siege.](https://zorzalabs.github.io/handel/?game=krakow)** The RL agent asks Haiku-a
-for Kraków, a mortgaged 330 fl street, in 33 negotiations, mostly at 1,000 to 1,500 fl.
+**[The Kraków siege.](https://zorzalabs.github.io/handel/?game=krakow)** The RL agent owns
+Kraków, a mortgaged 330 fl street that Haiku-a wants, and asks mostly 1,000 to 1,500 fl for it. Over
+33 negotiations it squeezes Haiku-a from a 700 fl "final offer" up to 1,000.
 
 > "Kraków is mortgaged with a base price of 330. I'll pay 700 cash and cover the 10% fee. That's my final offer."
 >
@@ -66,7 +67,7 @@ complete a set, and asks Sonnet for it 14 times.
 >
 > Claude Opus 5.5, [round 30](https://zorzalabs.github.io/handel/?game=kielce&round=30)
 
-> "Not selling Kielce; it would complete Polder for P0."
+> "Not selling Kielce; it would complete Polder for P0 [Opus]."
 >
 > Claude Sonnet 5.5, same round. It goes bankrupt four rounds later, still holding Kielce.
 
