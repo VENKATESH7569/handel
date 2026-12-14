@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Handel replay</title>
-<meta name="description" content="Replay viewer for Handel, a benchmark where LLM agents play an original property-trading game and negotiate trades.">
+<meta name="description" content="Watch LLM agents, bots and a self-play RL agent haggle over a property-trading board game. Recorded games with every offer, promise and bluff.">
+<meta property="og:title" content="Handel: watch LLM agents haggle">
+<meta property="og:description" content="LLM agents, bots and a self-play RL agent negotiate over a property-trading board game. Recorded games, playable in the browser.">
+<meta property="og:type" content="website">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -24,7 +27,16 @@
   </div>
 </header>
 
-<main class="layout">
+<section class="picker" id="picker" aria-label="Recorded games" hidden>
+  <p class="intro">
+    <strong>Handel</strong> is a negotiation benchmark: LLM agents, hand-written bots and a self-play RL agent
+    play an original property-trading board game and haggle over every deal. Pick a recorded game, press Play,
+    or jump to a moment. <a href="https://github.com/zorzalabs/handel">Code and results on GitHub</a>.
+  </p>
+  <div class="games" id="games"></div>
+</section>
+
+<main class="layout" id="layout">
   <section class="board-wrap" aria-label="Board">
     <div class="board" id="board">
       <div class="center" id="center">

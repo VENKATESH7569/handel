@@ -14,7 +14,7 @@
   const KEY_EVENTS = new Set(["buy", "build", "trade_proposed", "trade_countered", "trade_accepted",
     "trade_rejected", "bankrupt", "game_over", "jailed", "mortgage"]);
 
-  const S = { doc: null, i: 0, timer: null, cells: [], firstFrameOfRound: [] };
+  const S = { doc: null, url: null, showcase: [], i: 0, timer: null, cells: [], firstFrameOfRound: [] };
 
   // --- loading ------------------------------------------------------------------------
 
@@ -25,22 +25,32 @@
     } catch (_) { /* storage may be blocked */ }
     bindControls();
     const params = new URLSearchParams(location.search);
-    let list = [];
-    try {
-      const r = await fetch("replays/index.json", { cache: "no-store" });
-      if (r.ok) list = await r.json();
-    } catch (_) { /* opened from file:// or no index: the file picker still works */ }
+    const getJson = async (url) => {
+      try {
+        const r = await fetch(url, { cache: "no-store" });
+        return r.ok ? await r.json() : [];
+      } catch (_) { return []; } // opened from file:// or no such file: the file picker still works
+    };
+    const [list, showcase] = await Promise.all([getJson("replays/index.json"), getJson("replays/showcase.json")]);
+    S.showcase = showcase;
     const sel = $("replay-select");
     for (const item of list) {
       const o = el("option", "", item.title || item.file);
       o.value = "replays/" + item.file;
       sel.append(o);
     }
-    sel.hidden = list.length === 0;
-    const wanted = params.get("replay") || (list[0] && "replays/" + list[0].file);
+    // The cards replace the menu when they cover every listed replay (the published site).
+    const inShowcase = new Set(showcase.map((g) => g.file));
+    sel.hidden = list.length === 0 || (showcase.length > 0 && list.every((x) => inShowcase.has(x.file)));
+    buildPicker();
+    const game = showcase.find((g) => g.slug === params.get("game"));
+    const first = showcase[0] ? showcase[0].file : list[0] && list[0].file;
+    const wanted = game ? "replays/" + game.file : params.get("replay") || (first && "replays/" + first);
     if (wanted) {
       sel.value = wanted;
       await loadUrl(wanted);
+      const round = Number(params.get("round"));
+      if (round > 0) jumpToRound(round);
     } else {
       $("meta-line").textContent = "Open a replay file exported with handel-export.";
     }
@@ -52,9 +62,19 @@
       const r = await fetch(url, { cache: "no-store" });
       if (!r.ok) throw new Error("HTTP " + r.status);
       load(await r.json());
+      S.url = url;
       const u = new URL(location.href);
-      u.searchParams.set("replay", url);
+      const game = S.showcase.find((g) => "replays/" + g.file === url);
+      u.searchParams.delete("round");
+      if (game) {
+        u.searchParams.delete("replay");
+        u.searchParams.set("game", game.slug);
+      } else {
+        u.searchParams.delete("game");
+        u.searchParams.set("replay", url);
+      }
       history.replaceState(null, "", u);
+      markActiveCard();
     } catch (e) {
       $("meta-line").textContent = "Could not load " + url + " (" + e.message + "). Serve the viewer folder " +
         "with a local web server, or use Open file.";
@@ -88,6 +108,96 @@
     $("footnote").textContent = notes.join(" ");
     $("scrubber").max = String(doc.frames.length - 1);
     setFrame(0);
+  }
+
+  // --- picker (replays/showcase.json) -------------------------------------------------
+
+  function buildPicker() {
+    const root = $("games");
+    root.replaceChildren();
+    for (const g of S.showcase) {
+      const url = "replays/" + g.file;
+      const card = el("article", "game");
+      card.dataset.url = url;
+      const open = el("button", "game-open");
+      open.type = "button";
+      open.append(el("span", "game-title", g.title), el("span", "game-players", g.players || ""),
+        el("span", "game-blurb", g.blurb || ""));
+      open.addEventListener("click", async () => {
+        if (S.url !== url) await loadUrl(url);
+        showBoard();
+      });
+      card.append(open);
+      if (g.moments && g.moments.length) {
+        const chips = el("div", "moments");
+        for (const m of g.moments) {
+          const b = el("button", "moment", `R${m.round} · ${m.label}`);
+          b.type = "button";
+          b.addEventListener("click", async () => {
+            if (S.url !== url) await loadUrl(url);
+            jumpToRound(m.round, m);
+            showBoard();
+          });
+          chips.append(b);
+        }
+        card.append(chips);
+      }
+      root.append(card);
+    }
+    $("picker").hidden = S.showcase.length === 0;
+  }
+
+  /** After a pick, bring the board into view if the cards pushed it below the fold. */
+  function showBoard() {
+    const top = $("layout").getBoundingClientRect().top;
+    if (top > innerHeight * 0.5) {
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      $("layout").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    }
+  }
+
+  function markActiveCard() {
+    if (S.url) $("replay-select").value = S.url;
+    for (const c of document.querySelectorAll(".game")) {
+      const on = c.dataset.url === S.url;
+      c.classList.toggle("active", on);
+      c.querySelector(".game-open").setAttribute("aria-pressed", String(on));
+      if (on) { // keep the active card visible when the row scrolls sideways (narrow screens)
+        const row = $("games");
+        const left = c.offsetLeft - row.offsetLeft;
+        if (left < row.scrollLeft || left + c.offsetWidth > row.scrollLeft + row.clientWidth) row.scrollLeft = left;
+      }
+    }
+  }
+
+  /** Go to a moment: a round as the viewer numbers it (from 1). In that round, land on the first
+   * negotiation step or reply whose message contains `find`, or on the closing step of the first
+   * negotiation (`at: "end"`), or on its opening offer; with no negotiation, on the round's first
+   * bankruptcy, else its start. */
+  function jumpToRound(shown, opts = {}) {
+    if (!S.doc) return;
+    pause();
+    const round = shown - 1;
+    const negs = S.doc.negotiations.filter((n) => n.round === round);
+    let target;
+    if (negs.length) {
+      const points = (n) => [...n.steps, ...(n.reply ? [n.reply] : [])];
+      if (opts.find) {
+        const needle = opts.find.toLowerCase();
+        const hit = negs.flatMap(points).find((x) => (x.message || "").toLowerCase().includes(needle));
+        if (hit) target = hit.frame;
+      }
+      if (target === undefined) {
+        const first = negs.reduce((a, b) => (a.steps[0].frame <= b.steps[0].frame ? a : b));
+        const pts = points(first);
+        target = opts.at === "end" ? pts[pts.length - 1].frame : first.steps[0].frame;
+      }
+      selectTab("neg");
+    } else {
+      target = S.doc.frames.findIndex((f) => f.round === round && f.events.some((e) => e.k === "bankrupt"));
+      if (target < 0) target = S.firstFrameOfRound[round];
+    }
+    if (target !== undefined && target >= 0) setFrame(target);
   }
 
   // --- board --------------------------------------------------------------------------
@@ -535,7 +645,7 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        try { load(JSON.parse(String(reader.result))); } catch (err) { $("meta-line").textContent = "Could not read that file."; }
+        try { load(JSON.parse(String(reader.result))); S.url = null; markActiveCard(); } catch (err) { $("meta-line").textContent = "Could not read that file."; }
       };
       reader.readAsText(file);
     });

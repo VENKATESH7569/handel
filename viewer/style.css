@@ -307,6 +307,36 @@ select { max-width: min(320px, 100%); min-width: 0; text-overflow: ellipsis; }
 }
 .tooltip .tt-row { display: flex; gap: 6px; align-items: center; justify-content: space-between; }
 
+/* --- picker (published site) ------------------------------------------------------- */
+.picker { padding: 14px 20px 0; max-width: 1440px; width: 100%; margin: 0 auto; }
+.intro { margin: 0 0 12px; color: var(--text-secondary); max-width: 900px; }
+.intro a { color: var(--accent); }
+.games {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 1fr); gap: 12px;
+  overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity;
+}
+.game { scroll-snap-align: start; }
+.game {
+  display: flex; flex-direction: column; background: var(--surface-1); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden;
+}
+.game.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.game-open {
+  display: flex; flex-direction: column; gap: 4px; text-align: left; font: inherit; color: inherit;
+  background: none; border: 0; padding: 12px 12px 8px; cursor: pointer; flex: 1;
+}
+.game-open:hover .game-title { color: var(--accent); }
+.game-open:focus-visible, .moment:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.game-title { font-size: 15px; font-weight: 600; }
+.game-players { font-size: 11.5px; color: var(--text-muted); }
+.game-blurb { font-size: 12.5px; color: var(--text-secondary); }
+.moments { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 12px; }
+.moment {
+  font: inherit; font-size: 11.5px; color: var(--text-primary); background: var(--surface-2);
+  border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; cursor: pointer;
+}
+.moment:hover { border-color: var(--accent); color: var(--accent); }
+
 /* --- responsive --------------------------------------------------------------------- */
 @media (max-width: 1100px) {
   .layout { grid-template-columns: 1fr; }
@@ -315,6 +345,7 @@ select { max-width: min(320px, 100%); min-width: 0; text-overflow: ellipsis; }
 @media (max-width: 720px) {
   .top { padding: 10px 16px; }
   .layout { padding: 12px 16px; }
+  .picker { padding: 12px 16px 0; }
   .players { grid-template-columns: 1fr 1fr; }
   .controls { grid-template-columns: 1fr; padding: 10px 16px; gap: 8px; }
   .buttons { justify-content: center; }

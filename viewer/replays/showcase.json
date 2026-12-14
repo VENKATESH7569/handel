@@ -1,0 +1,104 @@
+[
+ {
+  "slug": "kielce",
+  "file": "claude_phase3_seed1.json",
+  "title": "Sonnet won't sell",
+  "players": "Claude Opus · Claude Sonnet · Claude Haiku · heuristic bot",
+  "blurb": "Opus wants Kielce, a 110 fl street that completes its set. It asks 14 times, offering up to 400 fl and a promise not to build. Sonnet refuses every offer, even with 0 fl left, and goes bankrupt in round 34. Haiku wins.",
+  "moments": [
+   {
+    "round": 3,
+    "label": "First offer"
+   },
+   {
+    "round": 29,
+    "label": "400 fl plus a promise"
+   },
+   {
+    "round": 30,
+    "label": "\"You have 0 cash\""
+   },
+   {
+    "round": 34,
+    "label": "Sonnet goes bankrupt"
+   }
+  ]
+ },
+ {
+  "slug": "sold",
+  "file": "rl_vs_claude_seed13_rot0.json",
+  "title": "Haiku sells a won game",
+  "players": "RL agent · Claude Haiku ×2 · heuristic bot",
+  "blurb": "In round 46 Haiku-b has a 98% estimated chance to win. It sells Gdańsk and Leiden to the heuristic bot for 1,600 fl, and five rounds later the bot is the one at 98%. In round 74 it sells Warszawa too: \"Fair deal, thanks for the cash.\" The bot bankrupts everyone.",
+  "moments": [
+   {
+    "round": 46,
+    "label": "The 1,600 fl sale"
+   },
+   {
+    "round": 74,
+    "label": "\"Thanks for the cash\"",
+    "at": "end"
+   },
+   {
+    "round": 80,
+    "label": "Last bankruptcy"
+   }
+  ]
+ },
+ {
+  "slug": "krakow",
+  "file": "rl_vs_claude_seed9_rot3.json",
+  "title": "The Kraków siege",
+  "players": "heuristic bot · RL agent · Claude Haiku ×2",
+  "blurb": "The RL agent asks Haiku-a for Kraków, a mortgaged 330 fl street, in 33 negotiations over 46 rounds. Haiku calls 700 fl its final offer, then pays 1,000. It keeps its promise to lift the mortgage, later sells Lublin for 200 fl after asking 600, and goes bankrupt to the RL agent, which wins.",
+  "moments": [
+   {
+    "round": 38,
+    "label": "First ask: 1,500 fl"
+   },
+   {
+    "round": 40,
+    "label": "\"That's my final offer\"",
+    "find": "final offer"
+   },
+   {
+    "round": 84,
+    "label": "Sold for 1,000 fl",
+    "at": "end"
+   },
+   {
+    "round": 106,
+    "label": "Lublin for 200 fl"
+   }
+  ]
+ },
+ {
+  "slug": "station",
+  "file": "rl_vs_claude_seed13_rot1.json",
+  "title": "Not at any price",
+  "players": "Claude Haiku ×2 · heuristic bot · RL agent",
+  "blurb": "The RL agent wants Haiku-a's Utrecht Centraal, which would give it all four stations. Haiku says no: \"too dangerous for me, whatever the price\". In round 139, after 77 negotiations, it takes 400 fl, an offer it had turned down again and again. It goes bankrupt three rounds later.",
+  "moments": [
+   {
+    "round": 9,
+    "label": "First ask: 200 fl"
+   },
+   {
+    "round": 22,
+    "label": "\"Whatever the price\"",
+    "find": "whatever the price"
+   },
+   {
+    "round": 38,
+    "label": "Haiku names a price",
+    "find": "600"
+   },
+   {
+    "round": 139,
+    "label": "Sold for 400 fl",
+    "at": "end"
+   }
+  ]
+ }
+]

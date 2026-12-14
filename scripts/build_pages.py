@@ -1,0 +1,64 @@
+"""Build the static replay site for GitHub Pages.
+
+Copies the viewer (index.html, app.js, style.css) and the games listed in
+viewer/replays/showcase.json into an output folder, with a replays/index.json
+that lists only those games. Standard library only, so CI needs no install.
+
+    python3 scripts/build_pages.py _site
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+VIEWER = ROOT / "viewer"
+FORMAT = "handel-replay/1"
+
+
+def build(out: Path) -> list[dict]:
+    showcase = json.loads((VIEWER / "replays" / "showcase.json").read_text(encoding="utf-8"))
+    if not showcase:
+        raise SystemExit("showcase.json lists no games")
+    if out.exists():
+        shutil.rmtree(out)
+    (out / "replays").mkdir(parents=True)
+    for name in ("index.html", "app.js", "style.css"):
+        shutil.copy2(VIEWER / name, out / name)
+    slugs = set()
+    for g in showcase:
+        for key in ("slug", "file", "title", "blurb"):
+            if not g.get(key):
+                raise SystemExit(f"showcase entry {g!r} has no {key}")
+        if g["slug"] in slugs:
+            raise SystemExit(f"duplicate slug {g['slug']}")
+        slugs.add(g["slug"])
+        src = VIEWER / "replays" / g["file"]
+        doc = json.loads(src.read_text(encoding="utf-8"))
+        if doc.get("format") != FORMAT or not doc.get("frames"):
+            raise SystemExit(f"{src} is not a {FORMAT} replay")
+        rounds = {f["round"] for f in doc["frames"]}
+        for m in g.get("moments", []):
+            if m["round"] - 1 not in rounds:  # moments use the viewer's round numbers, from 1
+                raise SystemExit(f"{g['slug']}: moment round {m['round']} is not in the replay")
+            if m.get("find"):
+                said = [x.get("message", "") for n in doc["negotiations"] if n["round"] == m["round"] - 1
+                        for x in [*n["steps"], *([n["reply"]] if n["reply"] else [])]]
+                if not any(m["find"].lower() in t.lower() for t in said):
+                    raise SystemExit(f"{g['slug']}: no message in round {m['round']} contains {m['find']!r}")
+        shutil.copy2(src, out / "replays" / g["file"])
+    shutil.copy2(VIEWER / "replays" / "showcase.json", out / "replays" / "showcase.json")
+    index = [{"file": g["file"], "title": g["title"]} for g in showcase]
+    (out / "replays" / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")
+    (out / ".nojekyll").write_text("", encoding="utf-8")
+    return showcase
+
+
+if __name__ == "__main__":
+    target = Path(sys.argv[1] if len(sys.argv) > 1 else "_site")
+    games = build(target)
+    size = sum(p.stat().st_size for p in target.rglob("*") if p.is_file()) / 1e6
+    print(f"{len(games)} games -> {target} ({size:.1f} MB)")

@@ -34,5 +34,17 @@
  {
   "file": "rl_phase12_seed7.json",
   "title": "RL vs 3 heuristic · seed7: heuristic (P0), heuristic (P1), heuristic (P2), RL agent (league_4p_full_s0) (winner heuristic (P1), 95 rounds)"
+ },
+ {
+  "file": "rl_vs_claude_seed9_rot3.json",
+  "title": "RL vs Claude Haiku · seed9_rot3: heuristic, rl-agent, haiku-a, haiku-b (winner rl-agent, 130 rounds)"
+ },
+ {
+  "file": "rl_vs_claude_seed13_rot1.json",
+  "title": "RL vs Claude Haiku · seed13_rot1: haiku-a, haiku-b, heuristic, rl-agent (winner heuristic, 150 rounds)"
+ },
+ {
+  "file": "rl_vs_claude_seed13_rot0.json",
+  "title": "RL vs Claude Haiku · seed13_rot0: rl-agent, haiku-a, haiku-b, heuristic (winner heuristic, 79 rounds)"
  }
 ]
