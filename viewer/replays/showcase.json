@@ -16,7 +16,8 @@
    },
    {
     "round": 30,
-    "label": "\"You have 0 cash\""
+    "label": "\"You have 0 cash\"",
+    "at": "end"
    },
    {
     "round": 34,

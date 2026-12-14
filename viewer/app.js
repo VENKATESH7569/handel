@@ -50,7 +50,12 @@
       sel.value = wanted;
       await loadUrl(wanted);
       const round = Number(params.get("round"));
-      if (round > 0) jumpToRound(round);
+      if (round > 0) {
+        // A link to one of the game's moments lands where that moment does (on the quote).
+        const m = game && (game.moments || []).find((x) => x.round === round);
+        jumpToRound(round, m || {});
+        keepRoundInUrl(round);
+      }
     } else {
       $("meta-line").textContent = "Open a replay file exported with handel-export.";
     }
@@ -110,6 +115,12 @@
     setFrame(0);
   }
 
+  function keepRoundInUrl(round) {
+    const u = new URL(location.href);
+    u.searchParams.set("round", String(round));
+    history.replaceState(null, "", u);
+  }
+
   // --- picker (replays/showcase.json) -------------------------------------------------
 
   function buildPicker() {
@@ -136,6 +147,7 @@
           b.addEventListener("click", async () => {
             if (S.url !== url) await loadUrl(url);
             jumpToRound(m.round, m);
+            keepRoundInUrl(m.round);
             showBoard();
           });
           chips.append(b);

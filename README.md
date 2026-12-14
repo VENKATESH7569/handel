@@ -1,9 +1,74 @@
 # Handel
 
-**LLM agents, hand-written bots and a self-play reinforcement learning agent, all playing the same
-original property-trading board game, to measure who negotiates best.**
+[![Tests](https://github.com/zorzalabs/handel/actions/workflows/tests.yml/badge.svg)](https://github.com/zorzalabs/handel/actions/workflows/tests.yml)
+[![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](pyproject.toml)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-green.svg)](LICENSE)
+
+**LLM agents, bots and a self-play RL agent haggle over a property-trading board game. Who negotiates best?**
 
 ![A replayed game: Claude Opus, Sonnet and Haiku against a heuristic bot. Deals pause on the offer, the chat message and its Monte Carlo value.](docs/demo.gif)
+
+## [▶ Watch a game in your browser](https://zorzalabs.github.io/handel/)
+
+Four recorded games, no install and no API key: every offer, counteroffer, promise and bluff, each
+player's reasoning, and a live win-probability chart.
+
+**Or play one yourself, free and offline** (needs [uv](https://docs.astral.sh/uv/)):
+
+```bash
+git clone https://github.com/zorzalabs/handel && cd handel
+uv sync
+uv run handel-play configs/bots_only.toml --seed 1    # four bots, no API key, about a second
+```
+
+## Best moments
+
+Real lines from LLM players at the table, copied from the game logs. Each link opens the replay at
+that moment.
+
+**[Haiku sells a won game.](https://zorzalabs.github.io/handel/?game=sold)** In round 46 Haiku-b
+has a 98% estimated chance to win. It sells two streets to the heuristic bot for 1,600 fl, and five
+rounds later the bot is the one at 98%. When the bot comes back for Warszawa, Haiku-b sells that too:
+
+> "Fair deal, thanks for the cash."
+>
+> Claude Haiku 5.5, [round 74](https://zorzalabs.github.io/handel/?game=sold&round=74). The bot bankrupts everyone.
+
+**[Not at any price.](https://zorzalabs.github.io/handel/?game=station)** The RL agent wants
+Haiku-a's Utrecht Centraal, which would give it all four stations.
+
+> "Still no. Four stations at 180 rent each is too dangerous for me, whatever the price."
+>
+> Claude Haiku 5.5, [round 22](https://zorzalabs.github.io/handel/?game=station&round=22)
+
+> "Deal. 400 fl is a solid price for Utrecht Centraal this late in the game."
+>
+> The same Haiku, [round 139](https://zorzalabs.github.io/handel/?game=station&round=139), 77
+> negotiations later, taking an offer it had turned down again and again. It goes bankrupt three
+> rounds later.
+
+**[The Kraków siege.](https://zorzalabs.github.io/handel/?game=krakow)** The RL agent asks Haiku-a
+for Kraków, a mortgaged 330 fl street, in 33 negotiations, mostly at 1,000 to 1,500 fl.
+
+> "Kraków is mortgaged with a base price of 330. I'll pay 700 cash and cover the 10% fee. That's my final offer."
+>
+> Claude Haiku 5.5, [round 40](https://zorzalabs.github.io/handel/?game=krakow&round=40)
+
+> "2000 is far too much for a mortgaged property. My final offer is 1000 fl cash for Kraków."
+>
+> The same Haiku, [round 84](https://zorzalabs.github.io/handel/?game=krakow&round=84), 30
+> negotiations later. The RL agent accepts, and goes on to win.
+
+**[Sonnet won't sell.](https://zorzalabs.github.io/handel/?game=kielce)** Opus needs Kielce to
+complete a set, and asks Sonnet for it 14 times.
+
+> "You have 0 cash; any rent could bankrupt you. Amsterdam Centraal plus 250 fl for Kielce keeps you alive, and the station pairs with your Utrecht Centraal."
+>
+> Claude Opus 5.5, [round 30](https://zorzalabs.github.io/handel/?game=kielce&round=30)
+
+> "Not selling Kielce; it would complete Polder for P0."
+>
+> Claude Sonnet 5.5, same round. It goes bankrupt four rounds later, still holding Kielce.
 
 *Handel* means "trade" in both Polish and Dutch. The board is an original 40-space circuit of
 11 Polish and 11 Dutch cities, with its own prices, rents and cards, and the currency is the

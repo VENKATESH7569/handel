@@ -1,0 +1,19 @@
+# Four bots, no LLMs: free, offline, about a second per game.
+#   uv run handel-play configs/bots_only.toml --seed 1
+#   uv run handel-export results/bots_only/game_1.json     # then watch it in the viewer
+
+[[seats]]
+type = "bot"
+bot = "heuristic"
+
+[[seats]]
+type = "bot"
+bot = "heuristic"
+
+[[seats]]
+type = "bot"
+bot = "always_buy"
+
+[[seats]]
+type = "bot"
+bot = "random"
