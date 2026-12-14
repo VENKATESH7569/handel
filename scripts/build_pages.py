@@ -1,8 +1,9 @@
 """Build the static replay site for GitHub Pages.
 
-Copies the viewer (index.html, app.js, style.css) and the games listed in
-viewer/replays/showcase.json into an output folder, with a replays/index.json
-that lists only those games. Standard library only, so CI needs no install.
+Copies the viewer (index.html, app.js, style.css), the social preview image
+(docs/social-preview.png, which the Open Graph tags in index.html point at) and
+the games listed in viewer/replays/showcase.json into an output folder, with a
+replays/index.json that lists only those games. Standard library only, so CI needs no install.
 
     python3 scripts/build_pages.py _site
 """
@@ -16,6 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 VIEWER = ROOT / "viewer"
+SOCIAL_PREVIEW = ROOT / "docs" / "social-preview.png"
 FORMAT = "handel-replay/1"
 
 
@@ -28,6 +30,7 @@ def build(out: Path) -> list[dict]:
     (out / "replays").mkdir(parents=True)
     for name in ("index.html", "app.js", "style.css"):
         shutil.copy2(VIEWER / name, out / name)
+    shutil.copy2(SOCIAL_PREVIEW, out / SOCIAL_PREVIEW.name)
     slugs = set()
     for g in showcase:
         for key in ("slug", "file", "title", "blurb"):

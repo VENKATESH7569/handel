@@ -6,6 +6,7 @@ on:
     paths:
       - "viewer/**"
       - "scripts/build_pages.py"
+      - "docs/social-preview.png"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
