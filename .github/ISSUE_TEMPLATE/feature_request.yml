@@ -1,0 +1,30 @@
+name: Feature request
+description: Suggest a new bot, model config, viewer improvement or other addition.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For open-ended ideas or questions, [Discussions](https://github.com/zorzalabs/handel/discussions) may be a better place to start.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: The problem or use case first, then the feature. "I want to compare X with Y, but..." is more useful than a bare feature name.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: How it could work
+      description: Commands, config keys, a sketch of the UI, the files you think it touches. Rough is fine.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you've considered
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contributing
+      options:
+        - label: I'd like to work on this myself.

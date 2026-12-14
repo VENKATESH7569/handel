@@ -1,0 +1,49 @@
+name: Bug report
+description: Something in the engine, bots, LLM players, RL agent or viewer doesn't work as it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. A command that reproduces the problem is the most useful thing you can give us: games between bots, RL checkpoints and the `fake/` models are deterministic given a config and a seed.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      description: The command you ran, the config (or the changes you made to one) and the seed. For the viewer, the link to the game and round.
+      placeholder: uv run handel-play configs/bots_only.toml --seed 1
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Error output
+      description: The full traceback or log, if there is one. Please remove your API key if it appears.
+      render: text
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Game engine and rules
+        - Bots
+        - LLM players / OpenRouter
+        - RL agent and training
+        - Tournaments, analysis or fair value
+        - Replay viewer / website
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: OS, Python version, and the commit or version you're on (`git rev-parse --short HEAD`). For the viewer, your browser.
+      placeholder: macOS 15, Python 3.12.8, commit c9f5ee5
