@@ -114,7 +114,7 @@ def test_win_chance_inverts_the_terminal_reward():
 
 def test_handel_play_with_an_rl_seat_never_reads_the_env_file(checkpoints, tmp_path, monkeypatch, capsys):
     path = tmp_path / "rl.toml"
-    path.write_text(f'[game]\nmax_rounds = 30\n[[seats]]\ntype = "rl"\ncheckpoint = "{checkpoints["plain"]}"\n'
+    path.write_text(f'[game]\nmax_rounds = 30\n[[seats]]\ntype = "rl"\ncheckpoint = {json.dumps(checkpoints["plain"])}\n'
                     '[[seats]]\ntype = "bot"\nbot = "heuristic"\n', encoding="utf-8")
 
     def no_env(*_a, **_k):
