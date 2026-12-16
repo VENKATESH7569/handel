@@ -4,11 +4,15 @@
   "type": "module",
   "description": "Handel in the browser",
   "scripts": {
-    "check-site": "node check-site.mjs"
+    "build": "esbuild src/index.ts --bundle --format=esm --target=es2022 --outfile=dist/handel.mjs",
+    "typecheck": "tsc -p .",
+    "check-site": "node check-site.mjs",
+    "parity:policy": "node parity/policy-parity.mjs public/models/handel_rl_final.bin",
+    "parity:games": "node parity/games-parity.mjs public/models/handel_rl_final.bin",
+    "parity:browser": "node parity/browser-parity.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
-    "onnxruntime-web": "1.31.1",
     "playwright": "1.66.0",
     "typescript": "7.0.2"
   }

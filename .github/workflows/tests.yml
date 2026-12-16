@@ -21,3 +21,43 @@ jobs:
         run: uv sync --all-groups --locked
       - name: Fast tests
         run: uv run pytest -m "not slow"
+
+  parity:
+    # The browser version (web/) must behave exactly like the Python code: Python records reference
+    # games and decision states, and the TypeScript engine, bots and RL agent must reproduce them in
+    # Node and in headless Chromium.
+    name: Python vs TypeScript parity
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install
+        run: |
+          uv sync --all-groups --locked
+          npm ci
+      - name: Type-check and build
+        run: |
+          npm run typecheck
+          npm run build
+      - name: Record reference data with Python
+        run: |
+          uv run python -m handel.rl.web_export states ../models/handel_rl_final.pt "$RUNNER_TEMP/parity/states.json.gz"
+          uv run python -m handel.rl.web_export games ../models/handel_rl_final.pt "$RUNNER_TEMP/parity/games.json.gz"
+      - name: Policy parity (Node)
+        run: npm run parity:policy -- "$RUNNER_TEMP/parity/states.json.gz"
+      - name: Game parity (Node)
+        run: npm run parity:games -- "$RUNNER_TEMP/parity/games.json.gz"
+      - name: Policy and game parity (Chromium, in a Web Worker)
+        run: |
+          npx playwright install --with-deps chromium
+          npm run parity:browser -- "$RUNNER_TEMP/parity"

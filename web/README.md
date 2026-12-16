@@ -1,0 +1,30 @@
+# Handel in the browser
+
+A TypeScript port of the Handel engine, the bots and the RL agent, so games can run entirely in a
+web page with no server. It has to behave exactly like the Python code: the same seed gives the same
+dice, cards and decisions, and the RL agent picks the same moves.
+
+* `src/engine/`: the rules (`handel/engine`), Python's random number generator, and the game loop (`handel/runner.py`)
+* `src/bots/`: `random`, `always_buy`, `heuristic` and `heuristic_notrade` (`handel/bots`)
+* `src/rl/`: the RL agent as tournaments play it (`RLSeat`, the most likely action, trade mode `full`):
+  observation, action space, trade candidates and a hand-written forward pass of the policy network
+* `public/models/handel_rl_final.bin`: the network's weights, written from `models/handel_rl_final.pt`
+  by `python -m handel.rl.web_export weights` (a Python test checks the two still match)
+* `parity/`: the checks against Python (below), and a bare test page that runs them in a Web Worker
+* `check-site.mjs`: a smoke test of the replay site (`scripts/build_pages.py`) in headless Chromium
+
+## Checks against Python
+
+Python records reference data, the TypeScript code must reproduce it. CI runs this on every push.
+
+```bash
+cd web && npm ci && npm run build
+uv run python -m handel.rl.web_export states ../models/handel_rl_final.pt /tmp/parity/states.json.gz
+uv run python -m handel.rl.web_export games ../models/handel_rl_final.pt /tmp/parity/games.json.gz
+npm run parity:policy -- /tmp/parity/states.json.gz    # same action as numpy on 1,000 decision states
+npm run parity:games -- /tmp/parity/games.json.gz      # 270 games identical event by event, 70 with the RL agent
+npm run parity:browser -- /tmp/parity                  # both again in headless Chromium, in a Web Worker
+```
+
+The policy check allows the log probabilities to differ from numpy's by at most 1e-4 (numpy sums in
+float32, the TypeScript code in float64) and requires the same action on every state.
