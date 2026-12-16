@@ -33,6 +33,10 @@ rl = [
     "numpy>=2.5.4",
     "torch>=2.15.0",
 ]
+web = [
+    "onnx>=1.23.2",
+    "onnxscript>=0.7.2",
+]
 
 [build-system]
 requires = ["hatchling"]
