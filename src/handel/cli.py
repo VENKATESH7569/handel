@@ -20,6 +20,13 @@ def main(argv: list[str] | None = None) -> None:
     args = ap.parse_args(argv)
 
     names = args.bots.split(",")
+    if not 2 <= len(names) <= 6:
+        ap.error("--bots requires between 2 and 6 seats")
+    for name in names:
+        if name not in BOTS:
+            ap.error(f"unknown bot {name!r}, choose from {', '.join(sorted(BOTS))}")
+    if args.games < 1:
+        ap.error("--games must be at least 1")
     t0 = time.perf_counter()
     results = simulate_many(names, range(args.seed, args.seed + args.games), workers=args.workers)
     dt = time.perf_counter() - t0
