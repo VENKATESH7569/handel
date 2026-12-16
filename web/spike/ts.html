@@ -1,0 +1,59 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Spike: Handel in TypeScript</title>
+<pre id="out">loading…</pre>
+<script type="module">
+// Route B of the Phase 15 spike: the TypeScript engine plus the policy in onnxruntime-web.
+// The RL agent's observation and trade candidates are not ported yet, so this page times bot
+// games and the network separately.
+const ORT = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
+const marks = {};
+const t0 = performance.now();
+const mark = (name) => { marks[name] = +(performance.now() - t0).toFixed(1); };
+const out = document.getElementById("out");
+try {
+  const [handel, ort, model] = await Promise.all([
+    import("../dist/handel.min.mjs").then((m) => { mark("engine_ready"); return m; }),
+    import(ORT + "ort.wasm.min.mjs"),
+    fetch("../dist/spike/handel_rl_final.onnx").then((r) => r.arrayBuffer()),
+  ]);
+  ort.env.wasm.wasmPaths = ORT;
+  ort.env.wasm.numThreads = 1; // GitHub Pages cannot send the headers that threads need
+  const session = await ort.InferenceSession.create(new Uint8Array(model), { executionProviders: ["wasm"] });
+  mark("policy_ready");
+
+  // Bot games (the engine alone)
+  const lineup = ["random", "always_buy", "random", "always_buy"];
+  const gameMs = [];
+  let lastResult;
+  for (let seed = 0; seed < 50; seed++) {
+    const t = performance.now();
+    lastResult = handel.playGame(lineup.map((b, i) => handel.SIMPLE_BOTS[b](handel.botSeed(seed, i))), seed).result;
+    gameMs.push(performance.now() - t);
+  }
+  mark("games_done");
+
+  // The network: one decision at a time, as the agent asks
+  const O = 669, A = 125, S = 16, F = 80;
+  const obs = new Float32Array(O).map((_, i) => ((i * 7919) % 100) / 100);
+  const mask = new Uint8Array(A); mask[0] = 1; mask[3] = 1; mask[40] = 1; mask[109] = 1; mask[110] = 1;
+  const cands = new Float32Array(S * F).map((_, i) => (i < 2 * F ? ((i * 31) % 10) / 10 : 0));
+  const decisionMs = [];
+  for (let i = 0; i < 200; i++) {
+    const t = performance.now();
+    await session.run({
+      obs: new ort.Tensor("float32", obs, [1, O]),
+      mask: new ort.Tensor("bool", mask, [1, A]),
+      cands: new ort.Tensor("float32", cands, [1, S, F]),
+    });
+    decisionMs.push(performance.now() - t);
+  }
+  mark("decisions_done");
+  const med = (xs) => [...xs].sort((a, b) => a - b)[xs.length >> 1];
+  window.__result = { route: "typescript", marks, game_ms_median: +med(gameMs).toFixed(2),
+    decision_ms_median: +med(decisionMs).toFixed(3), last_game: lastResult };
+} catch (e) {
+  window.__result = { error: String(e && e.stack || e) };
+}
+out.textContent = JSON.stringify(window.__result, null, 2);
+</script>
