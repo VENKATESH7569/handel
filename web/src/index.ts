@@ -7,3 +7,5 @@ export * from "./engine/runner.js";
 export * from "./engine/state.js";
 export * from "./bots/simple.js";
 export * from "./rl/policy.js";
+export * from "./bots/heuristic.js";
+export * from "./bots/index.js";
