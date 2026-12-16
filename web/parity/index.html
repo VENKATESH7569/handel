@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Handel: browser parity check</title>
+<style>body { font: 14px/1.5 system-ui, sans-serif; margin: 2rem; } pre { background: #f4f4f4; padding: 1rem; overflow: auto; }</style>
+</head>
+<body>
+<h1>Browser parity check</h1>
+<p>Replays the Python reference games and decision states in a Web Worker. Not linked from anywhere.</p>
+<p id="status">starting…</p>
+<pre id="out"></pre>
+<script type="module">
+  const q = new URLSearchParams(location.search);
+  const status = document.getElementById("status");
+  // The main thread keeps a heartbeat while the worker runs; the longest gap shows whether the page froze.
+  let last = performance.now(), maxGap = 0;
+  const beat = setInterval(() => { const t = performance.now(); maxGap = Math.max(maxGap, t - last); last = t; }, 10);
+  const worker = new Worker(new URL("./worker.mjs", import.meta.url), { type: "module" });
+  const t0 = performance.now();
+  worker.onmessage = ({ data }) => {
+    if (data.progress) { status.textContent = data.progress; return; }
+    clearInterval(beat);
+    const result = data.error ? { error: data.error } : { ...data.done, total_ms: Math.round(performance.now() - t0), main_thread_max_gap_ms: Math.round(maxGap) };
+    status.textContent = data.error ? "failed" : "done";
+    document.getElementById("out").textContent = JSON.stringify(result, null, 2);
+    window.__result = result;
+  };
+  worker.onerror = (e) => { window.__result = { error: e.message }; };
+  worker.postMessage({
+    weights: q.get("weights") ?? "../public/models/handel_rl_final.bin",
+    states: q.get("states") ?? "/fixtures/states.json.gz",
+    games: q.get("games") ?? "/fixtures/games.json.gz",
+  });
+</script>
+</body>
+</html>
