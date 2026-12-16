@@ -10,3 +10,5 @@ results/
 runs/
 models/eval/
 _site/
+node_modules/
+web/dist/

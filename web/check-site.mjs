@@ -1,0 +1,88 @@
+// Smoke test for the live replay site: builds it the way the Pages workflow does
+// (`python3 scripts/build_pages.py`), serves it locally and checks it in headless Chromium.
+//
+//   cd web && npm run check-site
+//
+// Checks: no console errors, page errors or failed requests; the social preview image and the
+// Open Graph tags; the picker lists every showcase game; every game loads, steps forward and
+// shows its players; games with an RL seat show the RL agent's options in the Reasoning tab.
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { extname, join, normalize, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+
+const repo = resolve(fileURLToPath(new URL("..", import.meta.url)));
+const site = mkdtempSync(join(tmpdir(), "handel-site-"));
+execFileSync("python3", [join(repo, "scripts", "build_pages.py"), site], { stdio: "inherit" });
+const showcase = JSON.parse(readFileSync(join(site, "replays", "showcase.json"), "utf8"));
+
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png" };
+const server = createServer((req, res) => {
+  let path = decodeURIComponent(new URL(req.url, "http://x").pathname);
+  if (path.endsWith("/")) path += "index.html";
+  const file = normalize(join(site, path));
+  if (!file.startsWith(site)) { res.writeHead(403).end(); return; }
+  try { res.writeHead(200, { "content-type": TYPES[extname(file)] || "application/octet-stream" }).end(readFileSync(file)); }
+  catch { res.writeHead(404).end(); }
+});
+await new Promise((r) => server.listen(0, "127.0.0.1", r));
+const base = `http://127.0.0.1:${server.address().port}/`;
+
+const problems = [];
+const check = (ok, what) => { if (!ok) problems.push(what); };
+const browser = await chromium.launch();
+const tab = await browser.newPage();
+tab.on("console", (m) => { if (m.type() === "error") problems.push(`console error: ${m.text()}`); });
+tab.on("pageerror", (e) => problems.push(`page error: ${e.message}`));
+tab.on("requestfailed", (r) => problems.push(`request failed: ${r.url()} (${r.failure()?.errorText})`));
+tab.on("response", (r) => { if (r.status() >= 400) problems.push(`HTTP ${r.status()}: ${r.url()}`); });
+
+try {
+  // The landing page
+  await tab.goto(base);
+  await tab.waitForFunction(() => !/^Loading/.test(document.getElementById("meta-line").textContent), null, { timeout: 15000 });
+  const og = await tab.locator('meta[property="og:image"]').getAttribute("content");
+  check(!!og, "no og:image tag");
+  const img = await tab.request.get(base + "social-preview.png");
+  check(img.ok(), "social-preview.png is not served");
+  const cards = await tab.locator("#games > *").count();
+  check(cards === showcase.length, `picker shows ${cards} games, showcase.json lists ${showcase.length}`);
+
+  // Every showcase game
+  for (const g of showcase) {
+    await tab.goto(`${base}?game=${encodeURIComponent(g.slug)}`);
+    await tab.waitForFunction(() => document.getElementById("frame-label").textContent.trim() !== "", null, { timeout: 15000 });
+    const before = await tab.locator("#frame-label").textContent();
+    await tab.click("#btn-fwd");
+    const after = await tab.locator("#frame-label").textContent();
+    check(before !== after, `${g.slug}: stepping forward did not change the frame (${before})`);
+    const players = await tab.locator("#players > *").count();
+    check(players >= 2, `${g.slug}: ${players} players shown`);
+    const doc = JSON.parse(readFileSync(join(site, "replays", g.file), "utf8"));
+    if (doc.meta?.players?.some((p) => p.kind === "rl")) {
+      await tab.click("#tab-think");
+      const max = Number(await tab.locator("#scrubber").getAttribute("max"));
+      let found = 0;
+      for (let k = 1; k <= 20 && !found; k++) {
+        await tab.locator("#scrubber").evaluate((el, v) => { el.value = String(v); el.dispatchEvent(new Event("input", { bubbles: true })); }, Math.floor((max * k) / 21));
+        found = await tab.locator("#panel-think .note.rl").count();
+      }
+      check(found > 0, `${g.slug}: no RL options in the Reasoning tab`);
+    }
+  }
+} catch (e) {
+  problems.push(`check crashed: ${e.message}`);
+} finally {
+  await browser.close();
+  server.close();
+  rmSync(site, { recursive: true, force: true });
+}
+
+if (problems.length) {
+  console.error(`replay site check FAILED (${problems.length}):\n- ` + problems.join("\n- "));
+  process.exit(1);
+}
+console.log(`replay site check passed: ${showcase.length} games, no errors`);

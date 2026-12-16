@@ -1,0 +1,15 @@
+{
+  "name": "handel-web",
+  "private": true,
+  "type": "module",
+  "description": "Handel in the browser",
+  "scripts": {
+    "check-site": "node check-site.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "onnxruntime-web": "1.31.1",
+    "playwright": "1.66.0",
+    "typescript": "7.0.2"
+  }
+}
